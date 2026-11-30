@@ -1,27 +1,39 @@
-# R8 / ProGuard rules for Smart Keyboard Pro.
-# Release builds are minified, so anything deserialized reflectively must be kept.
+# R8 / ProGuard rules for Smart Keyboard Pro (com.example)
 
-# Firestore deserializes model classes reflectively (no-arg constructor + fields).
--keep class com.smartkeyboard.pro.DictionaryEntry { *; }
--keep class com.smartkeyboard.pro.AutoTextEntry { *; }
--keep class com.smartkeyboard.pro.ThemeConfig { *; }
--keep class com.smartkeyboard.pro.KeyboardTheme { *; }
+# Keep Kotlin Metadata & Reflection (required by Moshi KotlinJsonAdapterFactory & Kotlinx Serialization)
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+-keep class kotlin.Metadata { *; }
+-keepclassmembers class **$WhenMappings { <fields>; }
 
--keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod
--keepclassmembers class com.smartkeyboard.pro.** {
-    <init>(...);
-    <fields>;
+# Keep all data models & Room entities + their fields/constructors
+-keep class com.example.model.** { *; }
+-keep class com.example.data.db.** { *; }
+
+# Keep Moshi generated JsonAdapters (@JsonClass(generateAdapter = true))
+-keepclassmembers class * {
+    @com.squareup.moshi.JsonClass <methods>;
+}
+-keep class com.example.model.*JsonAdapter {
+    public <init>(com.squareup.moshi.Moshi);
 }
 
-# Firebase / Google Play services
--keep class com.google.firebase.** { *; }
--dontwarn com.google.firebase.**
+# Keep kotlinx.serialization Companion serializers if present
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keepclassmembers class * {
+    *** Companion;
+}
+-keepclasseswithmembers class * {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 
-# AndroidX Credentials + Google Identity (Credential Manager)
--keep class androidx.credentials.** { *; }
--dontwarn androidx.credentials.**
--keep class com.google.android.libraries.identity.googleid.** { *; }
--dontwarn com.google.android.libraries.identity.googleid.**
+# Keep Android entry points & IME service
+-keep public class com.example.SmartKeyboardApp
+-keep public class com.example.MainActivity
+-keep public class com.example.keyboard.SmartKeyboardService
 
-# Compose keeps its own runtime metadata; only silence known warnings.
+# Keep BuildConfig fields
+-keep class com.example.BuildConfig { *; }
+
+# Silence harmless compile-time annotation warnings
 -dontwarn org.jetbrains.annotations.**
+-dontwarn javax.annotation.**

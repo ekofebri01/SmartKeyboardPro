@@ -1,32 +1,27 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-.env
-debug.keystore
-.build-outputs/
-.apk
-
-# Signing material and release artifacts must never be committed.
+# Keystore & signing secrets (NEVER commit to GitHub)
 *.jks
 *.keystore
 keystore.properties
-my-upload-key.base64.txt
-SmartKeyboardPro-*.apk
+debug.keystore
+debug.keystore.base64
+.env
+local.properties
 
-# Firebase config is supplied locally (contains project-specific client IDs).
-app/google-services.json
+# Build outputs & APKs
+*.apk
+*.aab
+build/
+app/build/
+.build-outputs/
+.gradle/
 
-# Local build toolchain used for verification in CI/sandboxes.
-.toolchain/
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# Local backup & personal sample files
+backup.zip
+skp_defaults.kt
+user_autotexts.json
