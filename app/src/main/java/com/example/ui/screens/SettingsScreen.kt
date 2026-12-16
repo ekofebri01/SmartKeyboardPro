@@ -342,15 +342,27 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             val statusText = when (updateState) {
-                                is UpdateUiState.Available -> "Tersedia v${updateState.release.versionName} di GitHub / F-Droid"
+                                is UpdateUiState.Available -> "Tersedia v${updateState.release.versionName} di GitHub"
                                 is UpdateUiState.Checking -> "Memeriksa pembaruan..."
+                                is UpdateUiState.Downloading -> {
+                                    val pct = updateState.progressFraction?.let { "${(it * 100).toInt()}%" } ?: "..."
+                                    "Mengunduh v${updateState.release.versionName} ($pct)"
+                                }
+                                is UpdateUiState.ReadyToInstall -> "v${updateState.release.versionName} siap dipasang"
                                 is UpdateUiState.UpToDate -> "v${BuildConfig.VERSION_NAME} • Paling baru ✓"
                                 else -> "Versi ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
                             }
                             Text(
                                 text = statusText,
                                 fontSize = 12.sp,
-                                color = if (updateState is UpdateUiState.Available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (updateState is UpdateUiState.Available ||
+                                    updateState is UpdateUiState.Downloading ||
+                                    updateState is UpdateUiState.ReadyToInstall
+                                ) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
                         }
                     }
@@ -369,12 +381,22 @@ fun SettingsScreen(
                                 .testTag("check_updates_btn")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.SystemUpdate,
+                                imageVector = if (updateState is UpdateUiState.ReadyToInstall) {
+                                    Icons.Default.InstallMobile
+                                } else {
+                                    Icons.Default.SystemUpdate
+                                },
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(if (updateState is UpdateUiState.Available) "Update Tersedia" else "Cek Pembaruan")
+                            val btnText = when (updateState) {
+                                is UpdateUiState.Available -> "Update Tersedia"
+                                is UpdateUiState.Downloading -> "Progres Unduhan"
+                                is UpdateUiState.ReadyToInstall -> "Pasang Update"
+                                else -> "Cek Pembaruan"
+                            }
+                            Text(btnText)
                         }
                     }
                     FilledTonalButton(

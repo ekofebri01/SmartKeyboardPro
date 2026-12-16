@@ -93,4 +93,12 @@ class ExampleUnitTest {
         val settings = KeyboardSettings()
         assertTrue("autoLearnWords should be enabled by default", settings.autoLearnWords)
     }
+
+    @Test
+    fun testUpdateManager_isNewerVersion() {
+        assertTrue(com.example.update.GitHubUpdateManager.isNewerVersion("1.5.1", "1.3.0"))
+        assertTrue(com.example.update.GitHubUpdateManager.isNewerVersion("2.0", "1.9.9"))
+        assertFalse(com.example.update.GitHubUpdateManager.isNewerVersion("1.3.0", "1.3.0"))
+        assertFalse(com.example.update.GitHubUpdateManager.isNewerVersion("1.2.9", "1.3.0"))
+    }
 }

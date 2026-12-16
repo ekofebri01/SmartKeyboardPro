@@ -1,0 +1,4 @@
+Smart Keyboard Pro v1.5.2 (Build 152)
+- Full In-App Update manual lewat Pengaturan dengan unduh APK langsung, progres real-time, kecepatan unduh, ETA, dan instalasi otomatis.
+- Penyelarasan versi ke v1.5.2 (Build 152) agar pembaruan di atas v1.5.1 berjalan mulus.
+- Penyempurnaan workflow auto-release GitHub Actions beserta pembuatan otomatis WHATSNEW, CHANGELOG, dan Fastlane changelog.

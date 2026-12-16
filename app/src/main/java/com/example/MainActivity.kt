@@ -65,9 +65,18 @@ class MainActivity : ComponentActivity() {
                 val updateState by updateManager.state.collectAsStateWithLifecycle()
                 val showUpdateDialog by updateManager.showUpdateDialog.collectAsStateWithLifecycle()
 
-                // Auto-check GitHub Releases on launch
-                LaunchedEffect(Unit) {
-                    updateManager.autoCheckOnLaunch()
+                // Observe ON_RESUME to continue APK install automatically after Unknown Sources permission is granted
+                val lifecycleOwner = LocalLifecycleOwner.current
+                DisposableEffect(lifecycleOwner) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            updateManager.onResumeCheckInstallPermission()
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose {
+                        lifecycleOwner.lifecycle.removeObserver(observer)
+                    }
                 }
 
                 var currentDestination by remember { mutableStateOf(AppNavDestination.HOME) }
@@ -93,8 +102,15 @@ class MainActivity : ComponentActivity() {
                             },
                             actions = {
                                 AnimatedVisibility(
-                                    visible = updateState is UpdateUiState.Available
+                                    visible = updateState is UpdateUiState.Available ||
+                                        updateState is UpdateUiState.Downloading ||
+                                        updateState is UpdateUiState.ReadyToInstall
                                 ) {
+                                    val badgeLabel = when (val s = updateState) {
+                                        is UpdateUiState.Downloading -> s.progressFraction?.let { "${(it * 100).toInt()}%" } ?: "Unduh"
+                                        is UpdateUiState.ReadyToInstall -> "Pasang"
+                                        else -> "Update"
+                                    }
                                     FilledTonalButton(
                                         onClick = { updateManager.reopenDialog() },
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -103,12 +119,16 @@ class MainActivity : ComponentActivity() {
                                             .testTag("topbar_update_badge")
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.SystemUpdate,
+                                            imageVector = if (updateState is UpdateUiState.ReadyToInstall) {
+                                                Icons.Default.InstallMobile
+                                            } else {
+                                                Icons.Default.SystemUpdate
+                                            },
                                             contentDescription = "Pembaruan Tersedia",
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Update")
+                                        Text(badgeLabel)
                                     }
                                 }
                             },
@@ -227,7 +247,12 @@ class MainActivity : ComponentActivity() {
                                     },
                                     updateState = updateState,
                                     onCheckUpdates = {
-                                        updateManager.checkForUpdates(silentIfUpToDate = false)
+                                        when (updateState) {
+                                            is UpdateUiState.Available,
+                                            is UpdateUiState.Downloading,
+                                            is UpdateUiState.ReadyToInstall -> updateManager.reopenDialog()
+                                            else -> updateManager.checkForUpdates()
+                                        }
                                     }
                                 )
                             }
@@ -237,7 +262,11 @@ class MainActivity : ComponentActivity() {
                     if (showUpdateDialog && updateState !is UpdateUiState.Idle) {
                         UpdateSheetDialog(
                             state = updateState,
-                            onRetryCheck = { updateManager.checkForUpdates(silentIfUpToDate = false) },
+                            onRetryCheck = { updateManager.checkForUpdates() },
+                            onStartDownload = { release -> updateManager.startDownload(release) },
+                            onCancelDownload = { updateManager.cancelDownload() },
+                            onInstallNow = { updateManager.installDownloadedApk() },
+                            onOpenPermissionSettings = { updateManager.openUnknownSourcesSettings() },
                             onOpenBrowser = { url -> updateManager.openReleaseInBrowser(url) },
                             onDismiss = { updateManager.dismissDialog() }
                         )

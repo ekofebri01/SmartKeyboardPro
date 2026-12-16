@@ -15,8 +15,8 @@ android {
         applicationId = "com.smartkeyboardpro"
         minSdk = 21
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 152
+        versionName = "1.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -135,7 +135,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
-val syncReleaseNotes by tasks.registering(Copy::class) {
+val syncReleaseNotes = tasks.register<Copy>("syncReleaseNotes") {
     from(rootProject.file("WHATSNEW.md"), rootProject.file("CHANGELOG.md"))
     into(layout.projectDirectory.dir("src/main/assets"))
 }

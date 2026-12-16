@@ -1,5 +1,13 @@
 # Changelog
 
+## [v1.5.2] - Build 152
+### Ditambahkan
+- **Full In-App Update (`GitHubUpdateManager` & `UpdateSheetDialog`)**: Dukungan pengecekan rilis GitHub secara manual dari menu Pengaturan, pemilihan aset APK otomatis, pengunduhan *streaming* dengan indikator lingkaran progres, kecepatan unduh *real-time*, estimasi sisa waktu (*ETA*), pembatalan unduhan, penanganan izin *Unknown Sources*, serta pemasangan langsung melalui `FileProvider`.
+- **Sinkronisasi Versi (`1.5.2` / Build `152`)**: Penyelarasan nomor versi dan build aplikasi agar melampaui rilis `v1.5.1` dan mendukung pembaruan langsung tanpa kendala versi.
+- **Penyempurnaan Auto-Release GitHub Actions**: Gerbang rilis otomatis hanya berjalan saat versi baru naik atau tag `v*` dibuat, serta otomatis mengisi `WHATSNEW.md`, `CHANGELOG.md`, salinan aset aplikasi, dan berkas changelog Fastlane (`<versionCode>.txt`).
+
+---
+
 ## [v1.3.0] - Build 4
 ### Ditambahkan
 - **Application ID Resmi (`com.smartkeyboardpro`)**: Pembaruan ID paket aplikasi menjadi `com.smartkeyboardpro`.
